@@ -1,0 +1,321 @@
+:root {
+  --mauve: #B08BA8;
+  --mauve-dark: #8E6B88;
+  --mauve-deep: #5E4260;
+  --dusty-pink: #D8A7B1;
+  --dusty-pink-light: #F3DDE2;
+  --blush-bg: #FBF3F5;
+  --text: #4A3548;
+  --muted: #8A7586;
+  --line: #E8D5DB;
+
+  --bg: var(--blush-bg);
+  --surface: #ffffff;
+  --surface-alt: #fdf8fa;
+  --teal: var(--mauve);
+  --teal-dark: var(--mauve-dark);
+  --teal-soft: var(--dusty-pink-light);
+  --blue: var(--mauve-dark);
+  --blue-soft: #EFE4F0;
+  --amber: #B07860;
+  --amber-soft: #F9E9DF;
+  --purple: var(--mauve-deep);
+  --purple-soft: #ECE1F0;
+  --green: #6FA987;
+  --green-dark: #4A7D60;
+  --green-soft: #E5F1EA;
+  --red: #C8606E;
+  --red-dark: #9B3644;
+  --red-soft: #FAE8EB;
+  --text-muted: var(--muted);
+  --border: var(--line);
+  --shadow: 0 8px 24px rgba(94, 66, 96, 0.1);
+  --radius: 18px;
+  --font-stack: "Noto Sans Tamil", "Noto Sans Devanagari", "Nirmala UI", "Latha", "Mangal", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-stack);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+
+.shake {
+  animation: shakeX 0.42s ease;
+}
+
+/* Native Language Selector Buttons */
+.flag-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.flag-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-stack);
+  font-size: clamp(13px, 3.4vw, 15px);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.flag-btn:active {
+  transform: scale(0.95);
+}
+
+.flag-btn.active {
+  border-color: var(--mauve-dark);
+  background: var(--dusty-pink-light);
+  color: var(--mauve-deep);
+  box-shadow: 0 0 0 3px rgba(176, 139, 168, 0.25);
+}
+
+/* Common Login Screen */
+.login-shell {
+  min-height: 100vh;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px 12px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portal-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.portal-card-btn {
+  min-height: 118px;
+  border-radius: 20px;
+  border: 3px solid var(--line);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 14px 10px;
+  font-family: var(--font-stack);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.portal-card-btn:hover,
+.portal-card-btn.active {
+  border-color: var(--mauve-dark);
+  box-shadow: 0 0 0 4px rgba(176, 139, 168, 0.24), var(--shadow);
+}
+
+.portal-card-patient {
+  background: linear-gradient(180deg, #ffffff 0%, var(--dusty-pink-light) 100%);
+}
+
+.portal-card-hospital {
+  background: linear-gradient(180deg, #ffffff 0%, #EFE4F0 100%);
+}
+
+.portal-panel {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--line);
+}
+
+/* Patient Keypad on Login */
+.keypad-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.kp-action-icon-btn {
+  min-width: 68px;
+  min-height: 56px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--blush-bg);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-stack);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kp-action-icon-btn.active {
+  border-color: var(--green-dark);
+  background: var(--green-soft);
+  color: #1F4A33;
+}
+
+.kp-fields-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 440px) {
+  .kp-fields-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kp-display-box {
+  min-height: 62px;
+  border-radius: 16px;
+  border: 3px solid var(--line);
+  background: var(--blush-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  cursor: pointer;
+  gap: 8px;
+}
+
+.kp-display-box.active-field {
+  border-color: var(--mauve-dark);
+  background: var(--dusty-pink-light);
+  box-shadow: 0 0 0 3px rgba(142, 107, 136, 0.22);
+}
+
+.kp-field-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.kp-display-digits {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.kp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kp-key {
+  min-height: 60px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(94, 66, 96, 0.06);
+}
+
+.kp-key:active {
+  transform: scale(0.96);
+  background: var(--dusty-pink-light);
+}
+
+.kp-key-back {
+  background: var(--dusty-pink-light);
+  border-color: var(--dusty-pink);
+  color: var(--text);
+}
+
+.kp-key-ok {
+  background: var(--green);
+  border-color: var(--green-dark);
+  color: #143322;
+  font-size: 14px;
+}
+
+.p-error-icon-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--red-soft);
+  border: 2px solid var(--red);
+  color: #7D2330;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}

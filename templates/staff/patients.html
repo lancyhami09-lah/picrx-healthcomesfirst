@@ -1,0 +1,24 @@
+{% extends "staff/base.html" %}
+{% block title %}Patients — PicRx Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Patients</h1>
+    <p class="page-subtitle">Search by phone number, patient name, or ID to view full history and prescriptions.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form id="patient-search-form" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+    <input type="text" class="form-control" id="patient-search-input" placeholder="Search phone, name, or patient ID..." style="flex:1; min-width:220px;" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    <button type="button" class="btn btn-outline" id="patient-clear-btn">Show All</button>
+  </form>
+  <div id="patients-table-wrap"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/staff_patients.js') }}"></script>
+{% endblock %}

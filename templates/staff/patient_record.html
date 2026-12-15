@@ -1,0 +1,165 @@
+{% extends "staff/base.html" %}
+{% block title %}Patient Record #{{ patient_id }} — PicRx Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title" id="record-title">Patient Record #{{ patient_id }}</h1>
+    <p class="page-subtitle" id="record-subtitle"></p>
+  </div>
+  <a href="{{ url_for('staff_patients_page') }}" class="btn btn-outline">Back to Patients</a>
+</div>
+
+<div id="cover-banner" class="alert alert-warning hidden" style="border-width:3px;"></div>
+<div id="record-alert" class="alert hidden"></div>
+
+<div id="record-root" data-patient-id="{{ patient_id }}">
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="margin-top:0;">Patient Profile &amp; Slot Schedule</h2>
+      <div id="record-profile"></div>
+      <form id="patient-slot-settings-form" style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="p-set-morning">Morning Start</label>
+            <input type="time" class="form-control" id="p-set-morning" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-set-afternoon">Afternoon Start</label>
+            <input type="time" class="form-control" id="p-set-afternoon" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="p-set-night">Night Start</label>
+            <input type="time" class="form-control" id="p-set-night" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-set-retry">Food Retry (minutes, 10&ndash;15)</label>
+            <input type="number" min="1" max="60" class="form-control" id="p-set-retry" value="10" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Slot Times</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">7-Day Adherence</h2>
+      <div id="record-adherence" class="adherence-chart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Food Check Log</h2>
+    <div id="record-food-logs"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="margin-top:0;">Current Medicines</h2>
+      <div id="record-current-meds"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Past / Finished Medicines</h2>
+      <div id="record-past-meds"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Prescriptions (Grouped by Prescribing Doctor)</h2>
+    <div id="record-grouped-rxs"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Medicine Edit Log</h2>
+    <div id="record-edit-logs"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Visit Timeline</h2>
+    <div id="record-visits"></div>
+  </div>
+</div>
+
+<!-- Edit Medicine Modal -->
+<div id="med-edit-modal" class="staff-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="med-modal-title">
+  <div class="staff-modal-card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <h2 id="med-modal-title" style="margin:0;">Edit Medicine</h2>
+      <button type="button" class="btn btn-outline" id="med-modal-close" style="min-height:38px; padding:6px 12px;">Close</button>
+    </div>
+    <div id="med-modal-error" class="alert alert-danger hidden"></div>
+    <form id="med-edit-form">
+      <input type="hidden" id="edit-med-id" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="edit-med-name">Medicine Name *</label>
+          <input type="text" class="form-control" id="edit-med-name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-med-form">Form *</label>
+          <select class="form-control" id="edit-med-form" required>
+            <option value="">-- Select Form --</option>
+            <option value="tablet">Tablet</option>
+            <option value="capsule">Capsule</option>
+            <option value="syrup">Syrup</option>
+            <option value="drops">Drops</option>
+            <option value="injection">Injection</option>
+            <option value="ointment">Ointment</option>
+            <option value="inhaler">Inhaler</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label" for="edit-med-morning">Morning *</label>
+          <input type="number" step="0.5" min="0" class="form-control" id="edit-med-morning" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-med-afternoon">Afternoon *</label>
+          <input type="number" step="0.5" min="0" class="form-control" id="edit-med-afternoon" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-med-night">Night *</label>
+          <input type="number" step="0.5" min="0" class="form-control" id="edit-med-night" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="edit-med-food">Food Relation</label>
+          <select class="form-control" id="edit-med-food">
+            <option value="none">None / Any time</option>
+            <option value="before">Before food</option>
+            <option value="after">After food</option>
+            <option value="with">With food</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-med-duration">Duration (Days)</label>
+          <input type="number" min="1" class="form-control" id="edit-med-duration" />
+          <label style="display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-weight:700;">
+            <input type="checkbox" id="edit-med-ongoing" /> Ongoing (no end date)
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-med-notes">Notes</label>
+        <input type="text" class="form-control" id="edit-med-notes" placeholder="Optional clinical notes" />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="med-modal-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="med-modal-save">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/staff_patient_record.js') }}"></script>
+{% endblock %}

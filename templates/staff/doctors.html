@@ -1,0 +1,166 @@
+{% extends "staff/base.html" %}
+{% block title %}Doctors &amp; Staff (Admin) — PicRx Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Doctors, Staff &amp; Hospital Settings</h1>
+    <p class="page-subtitle">Manage staff accounts, doctor availability, hospital pharmacy phone number, and view cross-doctor access logs.</p>
+  </div>
+</div>
+
+<div id="doctors-alert" class="alert hidden"></div>
+<div id="toast-stack" class="toast-stack"></div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h2 style="margin-top:0;">Add Staff / Doctor Account</h2>
+    <form id="staff-create-form">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="s-username">Username *</label>
+          <input type="text" class="form-control" id="s-username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s-password">Password *</label>
+          <input type="password" class="form-control" id="s-password" required />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="s-name">Full Name *</label>
+          <input type="text" class="form-control" id="s-name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s-role">Role *</label>
+          <select class="form-control" id="s-role">
+            <option value="doctor">Doctor</option>
+            <option value="pharmacist">Pharmacist</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="s-specialty">Specialty</label>
+          <input type="text" class="form-control" id="s-specialty" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s-phone">Phone Number *</label>
+          <input type="tel" class="form-control" id="s-phone" required placeholder="+91 98400 11111" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="s-clinic">Clinic / Department</label>
+          <input type="text" class="form-control" id="s-clinic" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s-available">Availability</label>
+          <select class="form-control" id="s-available">
+            <option value="1">Available</option>
+            <option value="0">Unavailable</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" id="staff-create-btn">Create Account</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Hospital Pharmacy &amp; Clinic Settings</h2>
+    <form id="hospital-settings-form">
+      <div class="form-group">
+        <label class="form-label" for="set-hospital-name">Hospital Name</label>
+        <input type="text" class="form-control" id="set-hospital-name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="set-pharmacy-phone">Hospital Pharmacy Phone Number (Patient Call Button) *</label>
+        <input type="tel" class="form-control" id="set-pharmacy-phone" required />
+      </div>
+      <button type="submit" class="btn btn-secondary" id="save-settings-btn">Save Settings</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Staff &amp; Doctors Directory</h2>
+  <div id="staff-list-wrap"></div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Cross-Doctor Cover Access Log (Admin Audit)</h2>
+  <div id="access-log-wrap"></div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div id="edit-staff-modal" class="staff-modal-backdrop hidden">
+  <div class="staff-modal-card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <h2 style="margin:0;">Edit Staff / Doctor</h2>
+      <button type="button" class="btn btn-outline" id="close-edit-modal-btn">Close</button>
+    </div>
+
+    <div id="modal-edit-error" class="alert alert-danger hidden"></div>
+
+    <form id="staff-edit-form">
+      <input type="hidden" id="m-staff-id" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="m-username">Username *</label>
+          <input type="text" class="form-control" id="m-username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-password">New Password (leave blank to keep)</label>
+          <input type="password" class="form-control" id="m-password" placeholder="Optional" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="m-name">Full Name *</label>
+          <input type="text" class="form-control" id="m-name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-role">Role *</label>
+          <select class="form-control" id="m-role">
+            <option value="doctor">Doctor</option>
+            <option value="pharmacist">Pharmacist</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="m-specialty">Specialty</label>
+          <input type="text" class="form-control" id="m-specialty" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-phone">Phone Number *</label>
+          <input type="tel" class="form-control" id="m-phone" required />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="m-clinic">Clinic / Department</label>
+          <input type="text" class="form-control" id="m-clinic" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-available">Availability</label>
+          <select class="form-control" id="m-available">
+            <option value="1">Available</option>
+            <option value="0">Unavailable</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+        <button type="button" class="btn btn-outline" id="cancel-edit-modal-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-edit-modal-btn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/staff_doctors.js') }}"></script>
+{% endblock %}

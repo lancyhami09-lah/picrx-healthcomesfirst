@@ -1,0 +1,43 @@
+{% extends "staff/base.html" %}
+{% block title %}Dashboard — PicRx Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Hospital Dashboard</h1>
+    <p class="page-subtitle">Overview of patients, doctors, missed doses today, and recent prescription uploads.</p>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{{ url_for('staff_patients_page') }}" class="btn btn-primary">Search Patients</a>
+  </div>
+</div>
+
+<div id="dash-alert" class="alert hidden"></div>
+
+<div class="grid-3" style="margin-bottom:22px;">
+  <a href="{{ url_for('staff_patients_page') }}" class="stat-card" style="border-left:6px solid var(--mauve-dark);">
+    <div style="color:var(--muted); font-weight:700;">Patients</div>
+    <div class="stat-value" id="stat-patients">0</div>
+  </a>
+  <div class="stat-card" style="border-left:6px solid var(--dusty-pink);">
+    <div style="color:var(--muted); font-weight:700;">Available Doctors</div>
+    <div class="stat-value" id="stat-doctors">0</div>
+  </div>
+  <div class="stat-card" style="border-left:6px solid var(--red);">
+    <div style="color:var(--muted); font-weight:700;">Missed Doses Today</div>
+    <div class="stat-value" id="stat-missed">0</div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+    <h2 style="margin:0;">Recent Uploads</h2>
+    <a href="{{ url_for('staff_patients_page') }}" class="btn btn-secondary">Browse All Patients</a>
+  </div>
+  <div id="dash-recent-uploads"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/staff_dashboard.js') }}"></script>
+{% endblock %}

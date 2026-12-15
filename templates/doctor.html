@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PicRx Doctor</title>
+<!-- PERSON 4: the doctor page MAY use text. Add a sample adherence table (taken / missed) with fake data for the demo. -->
+<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:24px auto;padding:0 16px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}</style></head><body>
+<h2>Clarification requests</h2>
+<table><thead><tr><th>Medicine</th><th>Dose</th><th>Food rule</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+async function load(){
+  const list=await (await fetch("/api/doctor/requests")).json();
+  document.querySelector("#rows").innerHTML=list.map(r=>`<tr><td>${r.medicine.name}</td><td>${r.medicine.dose||"?"}</td><td>${r.medicine.food}</td>
+   <td><button onclick="ok(${r.id})">Approve (set: 1 tablet, after food)</button></td></tr>`).join("")||"<tr><td colspan=4>No pending requests</td></tr>";
+}
+async function ok(id){
+  await fetch(`/api/doctor/requests/${id}/approve`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dose:"1 tablet",food:"after",days:3})});
+  load();
+}
+load();
+</script></body></html>

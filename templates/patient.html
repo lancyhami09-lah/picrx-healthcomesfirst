@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PicRx</title>
+<!-- PERSON 4: this page must contain NO TEXT for the patient: icons, colours and voice only (Track 2 rule). -->
+<style>
+ :root{--bg:#f4f1ec;--ink:#161616;--accent:#ff4b1f;--card:#fff}
+ body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+ .big{font-size:56px;border:0;border-radius:20px;padding:18px 26px;background:var(--card);box-shadow:0 2px 8px #0002;cursor:pointer}
+ .row{display:flex;gap:12px;justify-content:center;margin:12px 0}
+ .card{background:var(--card);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002;display:flex;align-items:center;gap:14px}
+ .pill{width:56px;height:56px;border-radius:50%}
+ .icons{font-size:36px;flex:1} .dots{font-size:20px;letter-spacing:3px;color:var(--accent)}
+ .unsure{opacity:.9;outline:3px dashed var(--accent)}
+ #meal{display:none}
+</style></head><body>
+<div class="row">
+  <label class="big" aria-label="scan prescription">📷<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+  <button class="big" id="lang" aria-label="language">🌐</button>
+</div>
+<div id="cards"></div>
+<div id="meal" class="row">
+  <button class="big" data-s="eaten" aria-label="eaten">✅</button>
+  <button class="big" data-s="later" aria-label="later">⏳</button>
+  <button class="big" data-s="skipped" aria-label="skipped">❌</button>
+  <button class="big" id="mic" aria-label="speak">🎤</button>
+</div>
+<div id="status" class="row"></div>
+<script>
+let pid=null, lang="en", audio=new Audio();
+const SLOT={morning:"🌅",afternoon:"☀️",night:"🌙"};
+const FOOD={before:"⬅️🍽️",after:"🍽️➡️",with:"🍽️",none:"",unknown:"❓"};
+const COLORS=["#e74c3c","#3498db","#f1c40f","#2ecc71","#9b59b6"];
+const $=s=>document.querySelector(s);
+
+$("#lang").onclick=()=>{lang=lang==="en"?"ta":"en";$("#lang").textContent=lang==="en"?"🌐":"🌏"};
+
+$("#file").onchange=async e=>{
+  const fd=new FormData(); fd.append("image",e.target.files[0]);
+  const r=await (await fetch("/api/scan",{method:"POST",body:fd})).json();
+  pid=r.plan_id; render(r.plan); $("#meal").style.display="flex";
+};
+
+function render(plan){
+  $("#cards").innerHTML="";
+  plan.medicines.forEach((m,i)=>{
+    const d=document.createElement("div"); d.className="card"+(m.uncertain?" unsure":"");
+    d.innerHTML=`<div class="pill" style="background:${COLORS[i%5]}"></div>
+      <div class="icons">${m.times.map(t=>SLOT[t]).join(" ")} ${m.uncertain?"❓👨‍⚕️":FOOD[m.food]}
+      <div class="dots">${"●".repeat(Math.min(m.days,14))}</div></div>
+      <button class="big" style="font-size:32px;padding:10px 16px" aria-label="listen">🔊</button>`;
+    d.querySelector("button").onclick=()=>say(i);
+    $("#cards").appendChild(d);
+  });
+}
+
+async function say(i){
+  const s=await (await fetch(`/api/script/${pid}/${i}?lang=${lang}`)).json();
+  await speakText(s.text);
+}
+async function speakText(text){
+  const r=await fetch("/api/speak",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,lang})});
+  if((r.headers.get("content-type")||"").includes("audio")){audio.src=URL.createObjectURL(await r.blob());audio.play();}
+  else{ speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }   // MOCK fallback: browser voice
+}
+
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>meal(b.dataset.s));
+async function meal(status){
+  const r=await (await fetch(`/api/plan/${pid}/meal`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slot:"morning",status})})).json();
+  $("#status").textContent=r.reminders.map(x=>x.action==="ask_doctor"?"👨‍⚕️":x.action==="wait_for_meal"?"⏳":"⏰").join(" ");
+}
+
+// Voice reply -> status. Chrome supports Tamil (ta-IN). PERSON 5: add more words / use ElevenLabs STT if you prefer.
+const WORDS={eaten:["eaten","ate","சாப்பிட்டேன்"],later:["later","after some time","பிறகு"],skipped:["skipped","not eating","skip","சாப்பிடவில்லை"]};
+$("#mic").onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition; if(!R)return;
+  const rec=new R(); rec.lang=lang==="ta"?"ta-IN":"en-IN";
+  rec.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();
+    for(const [k,ws] of Object.entries(WORDS)) if(ws.some(w=>t.includes(w))) return meal(k);};
+  rec.start();
+};
+</script></body></html>

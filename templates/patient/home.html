@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PicRx</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Noto+Sans+Tamil:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient.css') }}" />
+</head>
+<body class="patient-body" data-patient-id="{{ patient_id }}" data-initial-lang="{{ initial_lang }}">
+  <div class="patient-shell">
+    <!-- Top bar: Native Language Buttons, Bell, Voice fallback, Logout -->
+    <div class="patient-topbar">
+      <div class="flag-bar">
+        <button type="button" class="flag-btn" data-lang="en" id="p-flag-en">
+          <svg width="22" height="15" viewBox="0 0 60 40" aria-hidden="true">
+            <rect width="60" height="40" rx="4" fill="#012169"/>
+            <path d="M0 0L60 40M60 0L0 40" stroke="#FFF" stroke-width="7"/>
+            <path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/>
+            <path d="M30 0V40M0 20H60" stroke="#FFF" stroke-width="11"/>
+            <path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/>
+          </svg>
+          <span>English</span>
+        </button>
+
+        <button type="button" class="flag-btn" data-lang="ta" id="p-flag-ta">
+          <svg width="22" height="15" viewBox="0 0 60 40" aria-hidden="true">
+            <rect width="60" height="13.3" rx="2" fill="#FF9933"/>
+            <rect y="13.3" width="60" height="13.4" fill="#FFFFFF"/>
+            <rect y="26.7" width="60" height="13.3" rx="2" fill="#138808"/>
+            <path d="M23 26H37L34 15H26L23 26Z" fill="#b45309"/>
+          </svg>
+          <span>தமிழ்</span>
+        </button>
+
+        <button type="button" class="flag-btn" data-lang="hi" id="p-flag-hi">
+          <svg width="22" height="15" viewBox="0 0 60 40" aria-hidden="true">
+            <rect width="60" height="13.3" rx="2" fill="#FF9933"/>
+            <rect y="13.3" width="60" height="13.4" fill="#FFFFFF"/>
+            <rect y="26.7" width="60" height="13.3" rx="2" fill="#138808"/>
+            <circle cx="30" cy="20" r="5" fill="none" stroke="#000080" stroke-width="1.6"/>
+          </svg>
+          <span>हिन्दी</span>
+        </button>
+      </div>
+
+      <div class="p-top-group">
+        <button type="button" class="p-icon-btn p-bell-btn" id="enable-audio-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="bell-label" data-i18n="bell_tap">Audio</span>
+        </button>
+
+        <span id="voice-fallback-icon" class="hidden flashing-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--mauve-deep)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </span>
+
+        <a href="{{ url_for('logout_page') }}" class="p-icon-btn p-logout-btn" id="patient-logout-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span data-i18n="logout">Log out</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Compact Main Camera Button (120-140px) -->
+    <div class="p-camera-hero">
+      <a href="{{ url_for('patient_scan') }}" class="p-giant-camera-btn" id="giant-camera-btn">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span data-i18n="scan_rx">Scan prescription</span>
+      </a>
+    </div>
+
+    <!-- Unclear / Re-scan Banner (shown when patient's latest upload was unclear and needs clearer rescan) -->
+    <div id="patient-analysing-banner" class="p-waiting-banner hidden">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8606E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5E4260" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="1 4 1 10 7 10"/>
+        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+      </svg>
+      <span data-i18n="scan_again_label">Please scan the prescription again clearly</span>
+    </div>
+
+    <!-- Visual Schedule Grid -->
+    <div id="patient-slots-grid" class="p-slots-grid"></div>
+
+    <!-- Doctor & Pharmacy Call Buttons -->
+    <div id="patient-call-bar" class="p-call-bar"></div>
+  </div>
+
+  <!-- Meal Check & Slot Tablets Overlay (replaces old dose reminder) -->
+  <div id="patient-food-overlay" class="p-overlay hidden">
+    <div class="p-overlay-card" id="food-overlay-card" style="align-items:center;">
+      <div class="p-overlay-header" style="width:100%;">
+        <div id="food-slot-icon" class="p-slot-icon-badge"></div>
+        <p class="p-overlay-headline" id="food-headline" style="flex:1;"></p>
+        <button type="button" class="p-speak-btn" id="food-speak-btn" style="min-width:48px; min-height:48px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+      </div>
+      <div id="food-visual-body" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
+      <div id="food-actions-row" style="width:100%; display:flex; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Compact Course Ending / Finished Alert Overlay -->
+  <div id="patient-course-overlay" class="p-overlay hidden">
+    <div class="p-overlay-card" id="course-overlay-card" style="align-items:center;">
+      <div class="p-overlay-header" style="width:100%;">
+        <div id="course-alert-badge" class="p-slot-icon-badge"></div>
+        <p class="p-overlay-headline" id="course-headline" style="flex:1;"></p>
+        <button type="button" class="p-speak-btn" id="course-speak-btn" style="min-width:48px; min-height:48px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+      </div>
+      <div id="course-alert-meds" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
+      <div id="course-follow-up-visual" style="display:flex; gap:14px; align-items:center; justify-content:center;"></div>
+      <div id="course-call-buttons" class="p-call-bar" style="margin-top:0;"></div>
+      <button type="button" class="p-tick-btn" id="course-dismiss-btn" style="width:100%; min-height:58px; flex-direction:row; gap:8px; background:var(--green); color:#143322; border-color:var(--green-dark);">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span data-i18n="done">Done</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/speech.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/patient_home.js') }}"></script>
+</body>
+</html>

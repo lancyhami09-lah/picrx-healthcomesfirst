@@ -1,0 +1,6 @@
+{"medicines": [
+  {"name": "Paracetamol", "dose": "500 mg", "times": ["morning", "night"], "food": "after", "days": 5, "uncertain": false},
+  {"name": "Pantoprazole", "dose": "40 mg", "times": ["morning"], "food": "before", "days": 7, "uncertain": false},
+  {"name": "Metformin", "dose": "500 mg", "times": ["afternoon"], "food": "with", "days": 30, "uncertain": false},
+  {"name": "Unclear drug", "dose": "", "times": ["night"], "food": "unknown", "days": 0, "uncertain": true}
+]}
